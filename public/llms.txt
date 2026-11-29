@@ -15,6 +15,10 @@ Chaque critique renvoie à l'article complet publié sur https://www.crescendo-m
 - [Labels](https://phono.crescendo-magazine.be/labels), [Interprètes](https://phono.crescendo-magazine.be/interpretes), [Compositrices](https://phono.crescendo-magazine.be/compositrices), [Belgique](https://phono.crescendo-magazine.be/belgique).
 - [Recherche](https://phono.crescendo-magazine.be/recherche?q=Beethoven) : recherche plein texte (compositeurs, labels, albums).
 
+## Pour les agents
+
+- [Pour les agents](https://phono.crescendo-magazine.be/agents) : page bilingue (français / anglais) qui dit qui publie la base (Crescendo Magazine, Wikidata Q141976690 ; rédacteur en chef Pierre-Jean Tribot, Wikidata Q141935825), ce qu'elle contient, comment la citer et où la lire par machine.
+
 ## Version intégrale
 
 - [llms-full.txt](https://phono.crescendo-magazine.be/llms-full.txt) : tous les compositeurs avec leurs nombres de critiques, Millésimes et Jokers, puis la liste complète des Millésimes et Jokers avec liens (mise à jour quotidienne).
