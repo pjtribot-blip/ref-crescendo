@@ -19,6 +19,14 @@ export async function generateMetadata({ params }) {
 }
 
 const EDITOS = {
+  2026: {
+    sous_titre: "6ᵉ édition",
+    paragraphes: [
+      "L'<strong>enregistrement de l'année</strong> est consacré aux Symphonies n° 2 « Song of a New Race » et n° 4 « Autochthonous » de <strong>William Grant Still</strong>, par le <strong>National Symphony Orchestra</strong> de Washington sous la direction de <strong>Gianandrea Noseda</strong>. Cet album marque une nouvelle étape dans la reconnaissance de cette figure majeure de la musique afro-américaine et du XXe siècle. En le distinguant, la rédaction souligne aussi la haute qualité artistique d'un orchestre aujourd'hui fragilisé, privé de sa salle du Kennedy Center.",
+      "Le <strong>Prix Bernadette Beyne et Michelle Debra</strong> est décerné à l'album consacré à <strong>Raquel García Tomás</strong> par l'Orchestre symphonique de Barcelone et <strong>Ludovic Morlot</strong> (L'Auditori), première monographie orchestrale de cette compositrice catalane à l'inspiration nourrie d'univers poétiques, picturaux et rêvés.",
+      "La Belgique est à l'honneur avec <strong>Benoît Mernier</strong> (Cyprès) et la première intégrale des <strong>ancêtres de Bach</strong> chez Ricercar (Vox Luminis, Clematis, Ricercar Consort). Le matrimoine musical reste au cœur de la sélection : <strong>Emilie Mayer</strong>, <strong>Mel Bonis</strong>, <strong>Clémence de Grandval</strong> et <strong>Elsa Barraine</strong>. S'y ajoutent les découvertes de <strong>Tālivaldis Ķeniņš</strong> et de <strong>John Lugge</strong>, de grandes pages revisitées (Payare à Montréal, Whelan à Dublin, Elinor Frey, Anna Besson, Howard Arman) et le coffret hommage à la pianiste <strong>Alice Ader</strong>.",
+    ],
+  },
   2025: {
     sous_titre: "5ᵉ édition",
     paragraphes: [
@@ -85,7 +93,7 @@ async function getAlbumsAnnee(annee) {
 }
 
 export async function generateStaticParams() {
-  return [{ annee: '2021' }, { annee: '2022' }, { annee: '2023' }, { annee: '2024' }, { annee: '2025' }]
+  return [{ annee: '2021' }, { annee: '2022' }, { annee: '2023' }, { annee: '2024' }, { annee: '2025' }, { annee: '2026' }]
 }
 
 export default async function MillesimesAnneePage({ params }) {

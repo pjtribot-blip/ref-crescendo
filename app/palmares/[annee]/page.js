@@ -8,7 +8,7 @@ import { visibleLabel } from '@/lib/excluded-labels'
 
 export const revalidate = 3600
 
-const ANNEES_VALIDES = ['2021', '2022', '2023', '2024', '2025']
+const ANNEES_VALIDES = ['2021', '2022', '2023', '2024', '2025', '2026']
 
 export async function generateStaticParams() {
   return ANNEES_VALIDES.map(annee => ({ annee }))

@@ -8,7 +8,7 @@ import { visibleLabel } from '@/lib/excluded-labels'
 // sitemap.xml relançait un SELECT sur toute la table compositeurs.
 export const revalidate = 86400
 
-const ANNEES_MILLESIMES = ['2021', '2022', '2023', '2024', '2025']
+const ANNEES_MILLESIMES = ['2021', '2022', '2023', '2024', '2025', '2026']
 
 const STATIC_ROUTES = [
   { path: '/', priority: 1.0, changeFrequency: 'daily' },
