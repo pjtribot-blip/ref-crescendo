@@ -8,7 +8,7 @@ export const metadata = {
 
 export const revalidate = 3600
 
-const ANNEES = [2025, 2024, 2023, 2022, 2021]
+const ANNEES = [2026, 2025, 2024, 2023, 2022, 2021]
 
 export default async function PalmaresIndexPage() {
   const [millesimesRes, jokersRes] = await Promise.all([

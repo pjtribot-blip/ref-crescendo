@@ -6,7 +6,7 @@ export const size = { width: 1200, height: 630 }
 export const contentType = 'image/png'
 export const alt = 'Les Millésimes Crescendo — sélection annuelle de la rédaction'
 
-const EDITIONS = { 2021: '1ʳᵉ', 2022: '2ᵉ', 2023: '3ᵉ', 2024: '4ᵉ', 2025: '5ᵉ' }
+const EDITIONS = { 2021: '1ʳᵉ', 2022: '2ᵉ', 2023: '3ᵉ', 2024: '4ᵉ', 2025: '5ᵉ', 2026: '6ᵉ' }
 
 export default async function Image({ params }) {
   const { annee } = await params

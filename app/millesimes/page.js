@@ -7,6 +7,7 @@ export const metadata = {
 export const revalidate = 3600
 
 const DESCRIPTIONS = {
+  2026: "Sixième édition. Enregistrement de l'année : les Symphonies n° 2 et 4 de William Grant Still par le National Symphony Orchestra et Gianandrea Noseda. Prix Bernadette Beyne et Michelle Debra : Raquel García Tomás par Ludovic Morlot à Barcelone.",
   2025: "Cinquième édition. Marquée par l'hommage à Michelle Debra (1950-2025) et la création du Prix Bernadette Beyne et Michelle Debra, décerné à Elsa Barraine. Enregistrement de l'année : Berio et Žuraj par Sir Simon Rattle.",
   2024: "Quatrième édition. Introduction du Millésime Matrimoine musical, consacré aux compositrices, décerné à Johanna Senfter. Enregistrement de l'année : coffret hommage à Catherine Collard (Erato).",
   2023: "Troisième édition. Panorama puisé parmi 540 critiques et une centaine de Jokers. Enregistrement de l'année : Liszt par Francesco Piemontesi chez Pentatone.",
