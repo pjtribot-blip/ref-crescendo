@@ -9,15 +9,21 @@ export const revalidate = 86400
 const COLONNES = 'id, title, article_title, composers, label, published_at, critique_url, millesime_annee, millesime_categorie, millesime_label, is_joker'
 
 export async function GET() {
-  const { data, error } = await supabase
-    .from('albums')
-    .select(COLONNES)
-    .or('millesime_annee.not.is.null,is_joker.eq.true')
-    .order('published_at', { ascending: false, nullsFirst: false })
-    .order('id')
-    .range(0, 4999)
-  if (error) return Response.json({ error: error.message }, { status: 500 })
-  const albums = (data || []).map(a => ({
+  // Lecture par pages de 1 000 (limite de Supabase par requête)
+  const data = []
+  for (let from = 0; ; from += 1000) {
+    const { data: page, error } = await supabase
+      .from('albums')
+      .select(COLONNES)
+      .or('millesime_annee.not.is.null,is_joker.eq.true')
+      .order('published_at', { ascending: false, nullsFirst: false })
+      .order('id')
+      .range(from, from + 999)
+    if (error) return Response.json({ error: error.message }, { status: 500 })
+    data.push(...(page || []))
+    if (!page || page.length < 1000) break
+  }
+  const albums = data.map(a => ({
     id: a.id,
     titre: (a.title || a.article_title || '').trim(),
     titre_critique: a.article_title || null,
