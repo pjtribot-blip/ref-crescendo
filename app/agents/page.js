@@ -31,8 +31,39 @@ const SURFACES = [
   ['/api/export/distinctions', `${SITE_URL}/api/export/distinctions`, 'tous les Millésimes et Jokers, en JSON', 'every Millésime and Joker, as JSON'],
   ['/sitemap.xml', `${SITE_URL}/sitemap.xml`, 'plan du site', 'sitemap'],
   ['/robots.txt', `${SITE_URL}/robots.txt`, 'politique d’accès des robots', 'crawler access policy'],
-  ['crescendo-open-data', 'https://github.com/pjtribot-blip/crescendo-open-data', 'les distinctions Crescendo en données ouvertes, versionnées sur GitHub', 'Crescendo awards as open data, versioned on GitHub'],
 ]
+
+const ICMA = 'https://icma-sigma.vercel.app'
+const ICMA_SURFACES = [
+  ['icma-sigma.vercel.app', ICMA, 'l’archive complète des ICMA : chaque prix depuis 2011, par année, catégorie, artiste et label, avec statistiques', 'the complete ICMA archive: every award since 2011, by year, category, artist and label, with statistics'],
+  ['/llms.txt', `${ICMA}/llms.txt`, 'résumé de l’archive ICMA, pour les modèles de langue', 'ICMA archive summary, for language models'],
+  ['/llms-full.txt', `${ICMA}/llms-full.txt`, 'le palmarès intégral en un fichier texte', 'the full list of winners in one text file'],
+  ['/sitemap.xml', `${ICMA}/sitemap.xml`, 'plan du site de l’archive', 'archive sitemap'],
+  ['palmares_icma', `${SITE_URL}/mcp`, 'outil du serveur MCP de Phono : le palmarès ICMA d’une année', 'Phono MCP server tool: the ICMA winners of a given year'],
+]
+
+const RAW = 'https://raw.githubusercontent.com/pjtribot-blip/crescendo-open-data/main/data'
+const GITHUB = [
+  ['crescendo-open-data', 'https://github.com/pjtribot-blip/crescendo-open-data', 'le dépôt de données ouvertes, mis à jour automatiquement chaque lundi', 'the open data repository, updated automatically every Monday'],
+  ['icma_palmares.csv · .json', `${RAW}/icma_palmares.csv`, 'tous les prix ICMA depuis 2011 : catégorie, lauréat, album, label, compositeurs, interprètes, texte du jury, lien vers la critique Crescendo (CC BY 4.0)', 'every ICMA award since 2011: category, winner, album, label, composers, performers, jury text, link to the Crescendo review (CC BY 4.0)'],
+  ['crescendo_millesimes.csv · .json', `${RAW}/crescendo_millesimes.csv`, 'les Millésimes Crescendo, avec lien vers la critique (CC BY-NC-SA 4.0)', 'Crescendo Millésimes, with link to the review (CC BY-NC-SA 4.0)'],
+  ['crescendo_jokers.csv · .json', `${RAW}/crescendo_jokers.csv`, 'les Jokers Crescendo, avec lien vers la critique (CC BY-NC-SA 4.0)', 'Crescendo Jokers, with link to the review (CC BY-NC-SA 4.0)'],
+  ['ref-crescendo', 'https://github.com/pjtribot-blip/ref-crescendo', 'le code source de Phono.Crescendo', 'the source code of Phono.Crescendo'],
+]
+
+function Surfaces({ items }) {
+  return (
+    <dl className="divide-y divide-stone-200 border-y border-stone-200">
+      {items.map(([nom, href, fr, en]) => (
+        <div key={nom + href} className="grid md:grid-cols-[16rem_1fr_1fr] gap-x-6 gap-y-1 py-3">
+          <dt><a href={href} className="font-mono text-sm text-amber-800 hover:text-amber-950 underline underline-offset-2 break-all">{nom}</a></dt>
+          <dd className="text-sm text-stone-700">{fr}</dd>
+          <dd className="text-sm text-stone-500 italic" lang="en">{en}</dd>
+        </div>
+      ))}
+    </dl>
+  )
+}
 
 function Bi({ fr, en }) {
   return (
@@ -78,6 +109,9 @@ export default function AgentsPage() {
     distribution: [
       { '@type': 'DataDownload', encodingFormat: 'text/plain', contentUrl: `${SITE_URL}/llms-full.txt` },
       { '@type': 'DataDownload', encodingFormat: 'application/json', contentUrl: `${SITE_URL}/api/export/distinctions` },
+      { '@type': 'DataDownload', encodingFormat: 'text/csv', contentUrl: `${RAW}/crescendo_millesimes.csv` },
+      { '@type': 'DataDownload', encodingFormat: 'text/csv', contentUrl: `${RAW}/crescendo_jokers.csv` },
+      { '@type': 'DataDownload', encodingFormat: 'text/csv', contentUrl: `${RAW}/icma_palmares.csv` },
     ],
   }
 
@@ -143,18 +177,25 @@ export default function AgentsPage() {
       />
 
       <Titre fr="Surfaces lisibles par machine" en="Machine-readable surfaces" />
-      <dl className="divide-y divide-stone-200 border-y border-stone-200">
-        {SURFACES.map(([nom, href, fr, en]) => (
-          <div key={nom} className="grid md:grid-cols-[16rem_1fr_1fr] gap-x-6 gap-y-1 py-3">
-            <dt><a href={href} className="font-mono text-sm text-amber-800 hover:text-amber-950 underline underline-offset-2 break-all">{nom}</a></dt>
-            <dd className="text-sm text-stone-700">{fr}</dd>
-            <dd className="text-sm text-stone-500 italic" lang="en">{en}</dd>
-          </div>
-        ))}
-      </dl>
-      <p className="text-sm text-stone-500 mt-4">
-        Voir aussi l’archive complète des ICMA : <a href="https://icma-sigma.vercel.app" className="underline underline-offset-2">icma-sigma.vercel.app</a>.
+      <Surfaces items={SURFACES} />
+      <p className="text-sm text-stone-500 mt-3">
+        Le serveur MCP est inscrit au registre officiel MCP sous <code>be.crescendo-magazine.phono/phono-crescendo</code>.
+        <span className="italic" lang="en"> The MCP server is listed in the official MCP registry.</span>
       </p>
+
+      <Titre fr="ICMA" en="ICMA" />
+      <Bi
+        fr={<p className="mb-5">Crescendo Magazine est membre du jury des International Classical Music Awards. Le palmarès complet depuis 2011 est publié à part, dans une archive compilée par Pierre-Jean Tribot d’après les palmarès officiels (<a href="https://www.icma-info.com" className="underline underline-offset-2">icma-info.com</a>), sous licence CC BY 4.0. Sur Phono, la page <a href="/icma" className="underline underline-offset-2">/icma</a> relie chaque disque primé à sa critique Crescendo.</p>}
+        en={<p className="mb-5">Crescendo Magazine sits on the jury of the International Classical Music Awards. The full list of winners since 2011 is published separately, in an archive compiled by Pierre-Jean Tribot from the official results (<a href="https://www.icma-info.com" className="underline underline-offset-2">icma-info.com</a>), under a CC BY 4.0 licence. On Phono, the <a href="/icma" className="underline underline-offset-2">/icma</a> page links each winning recording to its Crescendo review.</p>}
+      />
+      <Surfaces items={ICMA_SURFACES} />
+
+      <Titre fr="Données ouvertes sur GitHub" en="Open data on GitHub" />
+      <Bi
+        fr={<p className="mb-5">Les distinctions et le palmarès ICMA sont aussi publiés en fichiers CSV et JSON, versionnés et téléchargeables directement. Dans les CSV, les listes (compositeurs, interprètes) sont séparées par « ; ».</p>}
+        en={<p className="mb-5">Awards and ICMA results are also published as CSV and JSON files, versioned and directly downloadable. In the CSV files, lists (composers, performers) are separated by “; ”.</p>}
+      />
+      <Surfaces items={GITHUB} />
     </main>
   )
 }
