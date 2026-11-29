@@ -15,6 +15,10 @@ Chaque critique renvoie à l'article complet publié sur https://www.crescendo-m
 - [Labels](https://phono.crescendo-magazine.be/labels), [Interprètes](https://phono.crescendo-magazine.be/interpretes), [Compositrices](https://phono.crescendo-magazine.be/compositrices), [Belgique](https://phono.crescendo-magazine.be/belgique).
 - [Recherche](https://phono.crescendo-magazine.be/recherche?q=Beethoven) : recherche plein texte (compositeurs, labels, albums).
 
+## Version intégrale
+
+- [llms-full.txt](https://phono.crescendo-magazine.be/llms-full.txt) : tous les compositeurs avec leurs nombres de critiques, Millésimes et Jokers, puis la liste complète des Millésimes et Jokers avec liens (mise à jour quotidienne).
+
 ## API publique (lecture seule, JSON)
 
 - `GET https://phono.crescendo-magazine.be/api/compositeurs/{identifiant}?limit=6` : disques critiqués par Crescendo pour un compositeur (Millésimes et Jokers en tête), avec titre, label, année, lien vers la critique et pochette.
@@ -22,11 +26,11 @@ Chaque critique renvoie à l'article complet publié sur https://www.crescendo-m
 
 ## Serveur MCP
 
-- `https://phono.crescendo-magazine.be/mcp` : serveur MCP (Model Context Protocol, lecture seule, sans clé) à ajouter comme connecteur dans un assistant IA. Outils : `chercher_critiques`, `fiche_compositeur`, `palmares_crescendo` (Millésimes et Jokers d'une année), `palmares_icma`.
+- `https://phono.crescendo-magazine.be/mcp` : serveur MCP (Model Context Protocol, lecture seule, sans clé) à ajouter comme connecteur dans un assistant IA. Déclaration : /.well-known/mcp.json. Outils : `chercher_critiques` (compositeur, interprète, label, année, distinction), `fiche_compositeur`, `palmares_crescendo` (Millésimes et Jokers d'une année), `palmares_icma`.
 
 ## Données structurées
 
-Les fiches compositeurs déclarent leurs critiques en JSON-LD schema.org (`Review` d'un `MusicAlbum`, avec label, date de publication, éditeur Crescendo Magazine et distinction éventuelle).
+Les fiches compositeurs déclarent leurs critiques en JSON-LD schema.org (`Review` d'un `MusicAlbum`, avec label, date de publication, éditeur Crescendo Magazine et distinction éventuelle), et leur identifiant Wikidata (`sameAs`). Les pages labels, interprètes, Millésimes, Jokers et palmarès déclarent leurs listes de critiques (`ItemList`). Crescendo Magazine sur Wikidata : Q141976690.
 
 ## Licence et attribution
 

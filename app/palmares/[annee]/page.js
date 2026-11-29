@@ -1,6 +1,7 @@
 import Link from 'next/link'
 import { notFound } from 'next/navigation'
 import { supabase } from '@/lib/supabase'
+import { listeCritiquesJsonLd, jsonLdScript } from '@/lib/json-ld'
 import { PrestoButton } from '@/lib/presto'
 import { JokerLogo } from '@/lib/joker-logo'
 import { visibleLabel } from '@/lib/excluded-labels'
@@ -55,6 +56,7 @@ export default async function PalmaresAnneePage({ params }) {
 
   return (
     <main className="max-w-5xl mx-auto px-4 py-12">
+      <script type="application/ld+json" dangerouslySetInnerHTML={jsonLdScript(listeCritiquesJsonLd({ name: `Palmarès Crescendo ${annee} : Millésimes et Jokers`, path: `/palmares/${annee}`, albums: [...millesimes.map(a => ({ ...a, millesime_annee: anneeNum })), ...jokers.map(a => ({ ...a, is_joker: true }))] }))} />
       <div className="mb-4">
         <Link href="/palmares" className="text-sm text-stone-500 hover:text-amber-700">
           ← Tous les palmarès

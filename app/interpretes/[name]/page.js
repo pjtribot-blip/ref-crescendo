@@ -1,5 +1,6 @@
 import Link from 'next/link'
 import { supabase } from '@/lib/supabase'
+import { listeCritiquesJsonLd, jsonLdScript } from '@/lib/json-ld'
 
 // Fiche mise en cache une journée : les pages interprètes sont liées depuis /interpretes
 // et suivies par les robots. Sans ce cache, chaque passage relançait deux requêtes
@@ -35,6 +36,7 @@ export default async function InterpretePage({ params }) {
   return (
     <main className="max-w-5xl mx-auto px-4 py-10">
       <Link href="/interpretes" className="text-sm text-stone-500 underline mb-4 inline-block">← Tous les interprètes</Link>
+      <script type="application/ld+json" dangerouslySetInnerHTML={jsonLdScript(listeCritiquesJsonLd({ name: `${decodedName} — critiques Crescendo`, path: `/interpretes/${encodeURIComponent(decodedName)}`, description: `Disques de ${decodedName} chroniqués par Crescendo Magazine.`, albums: albums || [] }))} />
       <h1 className="text-3xl font-light mb-2 text-stone-800">{decodedName}</h1>
       <p className="text-stone-500 mb-8">{interprete.nb_albums} album{interprete.nb_albums > 1 ? 's' : ''}</p>
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">

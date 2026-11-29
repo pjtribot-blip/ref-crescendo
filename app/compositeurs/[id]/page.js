@@ -61,6 +61,59 @@ export default async function CompositeurPage({ params }) {
 
   const albumsToDisplay = albums.slice(0, 20)
 
+  // Toutes les critiques sont dans la page (les suivantes repliées) : les robots et IA les lisent toutes
+  const carte = a => (
+  <article
+    key={a.id}
+    className="flex gap-3 p-3 border border-stone-200 rounded-lg hover:border-stone-400 transition-all group"
+  >
+    <a href={a.critique_url} target="_blank" rel="noopener noreferrer" className="relative shrink-0">
+      {a.cover_url ? (
+        <img src={a.cover_url} alt="" className="w-14 h-14 object-cover rounded" />
+      ) : (
+        <div className="w-14 h-14 bg-stone-100 flex items-center justify-center rounded">
+          <span className="text-stone-300 text-xl">♪</span>
+        </div>
+      )}
+      {(a.millesime_annee || a.is_joker) && (
+        <div className="absolute -top-1 -right-1 flex flex-col gap-0.5 items-end">
+          {a.millesime_annee && (
+            <span className="bg-amber-100 border border-amber-300 text-amber-900 text-[9px] font-semibold px-1 py-0.5 rounded shadow-sm whitespace-nowrap">
+              ★ Millésime {a.millesime_annee}
+            </span>
+          )}
+          {a.is_joker && (
+            <span className="bg-orange-100 border border-orange-300 text-orange-800 text-[9px] font-semibold px-1 py-0.5 rounded shadow-sm inline-flex items-center gap-0.5">
+              <JokerLogo size="xs" /> Joker
+            </span>
+          )}
+        </div>
+      )}
+    </a>
+    <div className="min-w-0 flex-1">
+      <a href={a.critique_url} target="_blank" rel="noopener noreferrer" className="block">
+        <p className="text-sm font-medium text-stone-700 group-hover:text-stone-900 truncate">
+          {a.title || a.article_title}
+        </p>
+        {visibleLabel(a.label) && (
+          <p className="text-xs uppercase tracking-wider text-stone-500 mt-0.5 mb-1 truncate">
+            {visibleLabel(a.label)}
+          </p>
+        )}
+        {a.published_at && (
+          <p className="text-xs text-stone-400">{new Date(a.published_at).getFullYear()}</p>
+        )}
+      </a>
+      <div className="flex flex-wrap items-center gap-2 mt-1.5">
+        <a href={a.critique_url} target="_blank" rel="noopener noreferrer" className="text-xs text-stone-600 hover:text-stone-900 font-medium">
+          Lire la chronique →
+        </a>
+        <PrestoButton title={a.title || a.article_title} composers={[c.name]} />
+      </div>
+    </div>
+  </article>
+  )
+
   return (
     <main className="max-w-3xl mx-auto px-4 py-10">
       <script type="application/ld+json" dangerouslySetInnerHTML={jsonLdScript(compositeurJsonLd(c, albums))} />
@@ -175,62 +228,15 @@ export default async function CompositeurPage({ params }) {
             Critiques Crescendo ({albums.length})
           </h2>
           <div className="space-y-3">
-            {albumsToDisplay.map(a => (
-              <article
-                key={a.id}
-                className="flex gap-3 p-3 border border-stone-200 rounded-lg hover:border-stone-400 transition-all group"
-              >
-                <a href={a.critique_url} target="_blank" rel="noopener noreferrer" className="relative shrink-0">
-                  {a.cover_url ? (
-                    <img src={a.cover_url} alt="" className="w-14 h-14 object-cover rounded" />
-                  ) : (
-                    <div className="w-14 h-14 bg-stone-100 flex items-center justify-center rounded">
-                      <span className="text-stone-300 text-xl">♪</span>
-                    </div>
-                  )}
-                  {(a.millesime_annee || a.is_joker) && (
-                    <div className="absolute -top-1 -right-1 flex flex-col gap-0.5 items-end">
-                      {a.millesime_annee && (
-                        <span className="bg-amber-100 border border-amber-300 text-amber-900 text-[9px] font-semibold px-1 py-0.5 rounded shadow-sm whitespace-nowrap">
-                          ★ Millésime {a.millesime_annee}
-                        </span>
-                      )}
-                      {a.is_joker && (
-                        <span className="bg-orange-100 border border-orange-300 text-orange-800 text-[9px] font-semibold px-1 py-0.5 rounded shadow-sm inline-flex items-center gap-0.5">
-                          <JokerLogo size="xs" /> Joker
-                        </span>
-                      )}
-                    </div>
-                  )}
-                </a>
-                <div className="min-w-0 flex-1">
-                  <a href={a.critique_url} target="_blank" rel="noopener noreferrer" className="block">
-                    <p className="text-sm font-medium text-stone-700 group-hover:text-stone-900 truncate">
-                      {a.title || a.article_title}
-                    </p>
-                    {visibleLabel(a.label) && (
-                      <p className="text-xs uppercase tracking-wider text-stone-500 mt-0.5 mb-1 truncate">
-                        {visibleLabel(a.label)}
-                      </p>
-                    )}
-                    {a.published_at && (
-                      <p className="text-xs text-stone-400">{new Date(a.published_at).getFullYear()}</p>
-                    )}
-                  </a>
-                  <div className="flex flex-wrap items-center gap-2 mt-1.5">
-                    <a href={a.critique_url} target="_blank" rel="noopener noreferrer" className="text-xs text-stone-600 hover:text-stone-900 font-medium">
-                      Lire la chronique →
-                    </a>
-                    <PrestoButton title={a.title || a.article_title} composers={[c.name]} />
-                  </div>
-                </div>
-              </article>
-            ))}
+            {albumsToDisplay.map(carte)}
           </div>
           {albums.length > albumsToDisplay.length && (
-            <p className="text-xs text-stone-400 mt-4 text-center italic">
-              {albums.length - albumsToDisplay.length} autre{albums.length - albumsToDisplay.length > 1 ? 's' : ''} critique{albums.length - albumsToDisplay.length > 1 ? 's' : ''} non affichée{albums.length - albumsToDisplay.length > 1 ? 's' : ''}.
-            </p>
+            <details className="mt-4">
+              <summary className="text-sm text-stone-500 hover:text-stone-800 cursor-pointer text-center list-none">
+                Voir les {albums.length - albumsToDisplay.length} autre{albums.length - albumsToDisplay.length > 1 ? 's' : ''} critique{albums.length - albumsToDisplay.length > 1 ? 's' : ''} ↓
+              </summary>
+              <div className="space-y-3 mt-3">{albums.slice(albumsToDisplay.length).map(carte)}</div>
+            </details>
           )}
         </section>
       )}
