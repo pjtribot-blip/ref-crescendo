@@ -1,5 +1,6 @@
 import Link from 'next/link'
 import { supabase } from '@/lib/supabase'
+import { listeCritiquesJsonLd, jsonLdScript } from '@/lib/json-ld'
 import { notFound } from 'next/navigation'
 import { PrestoButton } from '@/lib/presto'
 import { JokerLogo } from '@/lib/joker-logo'
@@ -43,6 +44,7 @@ export default async function LabelDetailPage({ params }) {
 
   return (
     <main className="max-w-3xl mx-auto px-4 py-10">
+      <script type="application/ld+json" dangerouslySetInnerHTML={jsonLdScript(listeCritiquesJsonLd({ name: `${name} — critiques Crescendo`, path: `/labels/${encodeURIComponent(name)}`, description: `Disques du label ${name} chroniqués par Crescendo Magazine, avec Millésimes et Jokers.`, albums }))} />
       <Link href="/labels" className="text-sm text-stone-400 hover:text-stone-600 mb-6 inline-block">← Labels</Link>
 
       <div className="mb-8">

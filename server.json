@@ -1,18 +1,11 @@
 {
-  "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
-  "name": "io.github.pjtribot-blip/phono-crescendo",
-  "title": "Phono.Crescendo",
-  "description": "Critiques de disques classiques de Crescendo Magazine : Millésimes, Jokers, palmarès ICMA.",
+  "$schema": "https://static.modelcontextprotocol.io/schemas/2025-10-17/server.schema.json",
+  "name": "be.crescendo-magazine.phono/phono-crescendo",
+  "title": "Phono.Crescendo — Crescendo Magazine",
+  "description": "Classical music record reviews by Crescendo Magazine (Belgium, since 1993): 5,000+ reviews, Millésimes, Jokers and ICMA awards. Read-only, no key.",
   "version": "1.0.0",
-  "repository": {
-    "url": "https://github.com/pjtribot-blip/ref-crescendo",
-    "source": "github"
-  },
   "websiteUrl": "https://phono.crescendo-magazine.be",
   "remotes": [
-    {
-      "type": "streamable-http",
-      "url": "https://phono.crescendo-magazine.be/mcp"
-    }
+    { "type": "streamable-http", "url": "https://phono.crescendo-magazine.be/mcp" }
   ]
 }

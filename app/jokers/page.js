@@ -1,4 +1,5 @@
 import { supabase } from '@/lib/supabase'
+import { listeCritiquesJsonLd, jsonLdScript } from '@/lib/json-ld'
 import { JokerLogo } from '@/lib/joker-logo'
 import { visibleLabel } from '@/lib/excluded-labels'
 
@@ -32,6 +33,7 @@ export default async function JokersPage() {
 
   return (
     <main className="max-w-5xl mx-auto px-4 py-10">
+      <script type="application/ld+json" dangerouslySetInnerHTML={jsonLdScript(listeCritiquesJsonLd({ name: 'Jokers Crescendo', path: '/jokers', description: 'Les coups de cœur Joker de la rédaction de Crescendo Magazine.', albums: (albums || []).map(a => ({ ...a, is_joker: true })) }))} />
       <h1 className="text-3xl font-light mb-2 text-stone-800">Jokers</h1>
       <p className="text-stone-500 mb-10">{count} coups de cœur Joker · Les albums d'exception sélectionnés par Crescendo Magazine</p>
       {sortedKeys.map(key => (

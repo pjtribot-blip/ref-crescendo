@@ -2,6 +2,7 @@ import { createClient } from '@supabase/supabase-js'
 import { notFound } from 'next/navigation'
 import { PrestoButton } from '@/lib/presto'
 import { visibleLabel } from '@/lib/excluded-labels'
+import { listeCritiquesJsonLd, jsonLdScript } from '@/lib/json-ld'
 
 export const revalidate = 3600
 
@@ -106,6 +107,7 @@ export default async function MillesimesAnneePage({ params }) {
 
   return (
     <main className="max-w-5xl mx-auto px-4 py-12">
+      <script type="application/ld+json" dangerouslySetInnerHTML={jsonLdScript(listeCritiquesJsonLd({ name: `Millésimes Crescendo ${anneeNum}`, path: `/millesimes/${anneeNum}`, description: `Les meilleurs enregistrements de ${anneeNum} selon la rédaction de Crescendo Magazine.`, albums: albums.map(a => ({ ...a, millesime_annee: anneeNum })) }))} />
       <div className="mb-4">
         <a href="/millesimes" className="text-sm text-stone-500 hover:text-amber-700">← Toutes les éditions</a>
       </div>

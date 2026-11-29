@@ -1,6 +1,8 @@
 import { supabase } from '@/lib/supabase'
 
 import { SITE_URL as BASE_URL } from '@/lib/site'
+import { fetchAllAlbums } from '@/lib/stats-counts'
+import { visibleLabel } from '@/lib/excluded-labels'
 
 // Sitemap mis en cache une journée : sans ce cache, chaque requête d'un robot sur
 // sitemap.xml relançait un SELECT sur toute la table compositeurs.
@@ -23,12 +25,16 @@ const STATIC_ROUTES = [
   { path: '/jokers', priority: 0.8, changeFrequency: 'weekly' },
   { path: '/statistiques', priority: 0.7, changeFrequency: 'weekly' },
   { path: '/recherche', priority: 0.5, changeFrequency: 'monthly' },
+  { path: '/demander', priority: 0.6, changeFrequency: 'monthly' },
 ]
 
 export default async function sitemap() {
   const now = new Date()
 
   const { data: compositeurs } = await supabase.from('compositeurs').select('id')
+  const albums = await fetchAllAlbums('label').catch(() => [])
+  const labels = [...new Set(albums.map(a => a.label).filter(l => l && visibleLabel(l)))].sort()
+  const interpretes = await tousLesInterpretes().catch(() => [])
 
   const staticEntries = STATIC_ROUTES.map(r => ({
     url: `${BASE_URL}${r.path === '/' ? '' : r.path}`,
@@ -58,10 +64,38 @@ export default async function sitemap() {
     priority: 0.6,
   }))
 
+  const labelsEntries = labels.map(l => ({
+    url: `${BASE_URL}/labels/${encodeURIComponent(l)}`,
+    lastModified: now,
+    changeFrequency: 'monthly',
+    priority: 0.5,
+  }))
+
+  const interpretesEntries = interpretes.map(n => ({
+    url: `${BASE_URL}/interpretes/${encodeURIComponent(n)}`,
+    lastModified: now,
+    changeFrequency: 'monthly',
+    priority: 0.4,
+  }))
+
   return [
     ...staticEntries,
     ...millesimesEntries,
     ...palmaresEntries,
     ...compositeursEntries,
+    ...labelsEntries,
+    ...interpretesEntries,
   ]
+}
+
+// Noms de tous les interprètes (la table dépasse la limite de 1 000 lignes par requête)
+async function tousLesInterpretes() {
+  const noms = []
+  for (let from = 0; ; from += 1000) {
+    const { data, error } = await supabase.from('interprets').select('name').order('name').range(from, from + 999)
+    if (error) throw error
+    noms.push(...(data || []).map(r => r.name).filter(Boolean))
+    if (!data || data.length < 1000) break
+  }
+  return noms
 }
