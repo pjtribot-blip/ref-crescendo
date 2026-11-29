@@ -26,6 +26,7 @@ const STATIC_ROUTES = [
   { path: '/statistiques', priority: 0.7, changeFrequency: 'weekly' },
   { path: '/recherche', priority: 0.5, changeFrequency: 'monthly' },
   { path: '/demander', priority: 0.6, changeFrequency: 'monthly' },
+  { path: '/agents', priority: 0.5, changeFrequency: 'monthly' },
 ]
 
 export default async function sitemap() {

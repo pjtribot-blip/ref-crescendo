@@ -34,6 +34,8 @@ export default function Footer() {
           </a>
           <span className="text-stone-300" aria-hidden="true">|</span>
           <a href="/demander#connecteur" className="hover:text-stone-900 underline underline-offset-2">Connecteur IA (MCP)</a>
+          <span className="text-stone-300" aria-hidden="true">|</span>
+          <Link href="/agents" className="hover:text-stone-900 underline underline-offset-2">Pour les agents</Link>
         </nav>
         <p className="text-xs text-stone-400 pt-1">
           © Crescendo Magazine 2026
