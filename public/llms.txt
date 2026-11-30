@@ -27,6 +27,14 @@ Chaque critique renvoie à l'article complet publié sur https://www.crescendo-m
 
 - `GET https://phono.crescendo-magazine.be/api/compositeurs/{identifiant}?limit=6` : disques critiqués par Crescendo pour un compositeur (Millésimes et Jokers en tête), avec titre, label, année, lien vers la critique et pochette.
 - `GET https://phono.crescendo-magazine.be/api/search?q={texte}` : recherche rapide.
+- `GET https://phono.crescendo-magazine.be/api/jokers?limit=5` : les derniers Jokers (1 à 20).
+- `GET https://phono.crescendo-magazine.be/api/export/distinctions` : tous les Millésimes et Jokers.
+- [openapi.json](https://phono.crescendo-magazine.be/openapi.json) : description OpenAPI 3.1 de toute l'API (paramètres et champs).
+
+## Flux RSS
+
+- [Nouvelles critiques](https://phono.crescendo-magazine.be/rss.xml) : les 50 dernières critiques de disques.
+- [Jokers](https://phono.crescendo-magazine.be/jokers/rss.xml) : les 50 derniers Jokers.
 
 ## Serveur MCP
 

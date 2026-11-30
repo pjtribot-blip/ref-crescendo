@@ -28,6 +28,10 @@ const SURFACES = [
   ['/mcp', `${SITE_URL}/mcp`, 'serveur MCP en lecture seule, sans clé, à ajouter comme connecteur dans un assistant IA (déclaration : /.well-known/mcp.json)', 'read-only MCP server, no key, to add as a connector in an AI assistant (manifest: /.well-known/mcp.json)'],
   ['/api/compositeurs/{id}', `${SITE_URL}/api/compositeurs/johann-sebastian-bach?limit=6`, 'disques critiqués pour un compositeur, en JSON', 'reviewed recordings for one composer, as JSON'],
   ['/api/search?q=', `${SITE_URL}/api/search?q=Beethoven`, 'recherche rapide, en JSON', 'quick search, as JSON'],
+  ['/api/jokers?limit=', `${SITE_URL}/api/jokers?limit=5`, 'les derniers Jokers (1 à 20), en JSON', 'latest Jokers (1 to 20), as JSON'],
+  ['/openapi.json', `${SITE_URL}/openapi.json`, 'description OpenAPI 3.1 de toute l’API publique (paramètres et champs), lisible par les outils de développement et les agents', 'OpenAPI 3.1 description of the whole public API (parameters and fields), readable by developer tools and agents'],
+  ['/rss.xml', `${SITE_URL}/rss.xml`, 'flux RSS des 50 dernières critiques', 'RSS feed of the 50 latest reviews'],
+  ['/jokers/rss.xml', `${SITE_URL}/jokers/rss.xml`, 'flux RSS des 50 derniers Jokers', 'RSS feed of the 50 latest Jokers'],
   ['/api/export/distinctions', `${SITE_URL}/api/export/distinctions`, 'tous les Millésimes et Jokers, en JSON', 'every Millésime and Joker, as JSON'],
   ['/sitemap.xml', `${SITE_URL}/sitemap.xml`, 'plan du site', 'sitemap'],
   ['/robots.txt', `${SITE_URL}/robots.txt`, 'politique d’accès des robots', 'crawler access policy'],
@@ -109,6 +113,7 @@ export default function AgentsPage() {
     distribution: [
       { '@type': 'DataDownload', encodingFormat: 'text/plain', contentUrl: `${SITE_URL}/llms-full.txt` },
       { '@type': 'DataDownload', encodingFormat: 'application/json', contentUrl: `${SITE_URL}/api/export/distinctions` },
+      { '@type': 'DataDownload', encodingFormat: 'application/rss+xml', contentUrl: `${SITE_URL}/rss.xml` },
       { '@type': 'DataDownload', encodingFormat: 'text/csv', contentUrl: `${RAW}/crescendo_millesimes.csv` },
       { '@type': 'DataDownload', encodingFormat: 'text/csv', contentUrl: `${RAW}/crescendo_jokers.csv` },
       { '@type': 'DataDownload', encodingFormat: 'text/csv', contentUrl: `${RAW}/icma_palmares.csv` },
