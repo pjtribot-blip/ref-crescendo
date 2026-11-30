@@ -7,6 +7,14 @@ import { SITE_JSON_LD, jsonLdScript } from '@/lib/json-ld'
 
 export const metadata = {
   metadataBase: new URL(SITE_URL),
+  alternates: {
+    types: {
+      'application/rss+xml': [
+        { url: '/rss.xml', title: 'Phono.Crescendo — Nouvelles critiques' },
+        { url: '/jokers/rss.xml', title: 'Phono.Crescendo — Jokers Crescendo' },
+      ],
+    },
+  },
   title: {
     default: 'Phono.Crescendo — Base de données critiques phonographiques',
     template: '%s · Phono.Crescendo',
