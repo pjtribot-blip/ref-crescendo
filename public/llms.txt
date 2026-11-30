@@ -44,6 +44,10 @@ Chaque critique renvoie à l'article complet publié sur https://www.crescendo-m
 
 Les fiches compositeurs déclarent leurs critiques en JSON-LD schema.org (`Review` d'un `MusicAlbum`, avec label, date de publication, éditeur Crescendo Magazine et distinction éventuelle), et leur identifiant Wikidata (`sameAs`). Les pages labels, interprètes, Millésimes, Jokers et palmarès déclarent leurs listes de critiques (`ItemList`). Crescendo Magazine sur Wikidata : Q141976690.
 
+## Archive Zenodo
+
+- Les Millésimes, Jokers et le palmarès ICMA sont archivés sur Zenodo (CERN) : DOI [10.5281/zenodo.24688693](https://doi.org/10.5281/zenodo.24688693).
+
 ## Licence et attribution
 
 - Contenus sous licence Creative Commons BY-NC-SA 4.0 : citation avec attribution (« Source : Crescendo Magazine », avec lien), pas d'usage commercial.
