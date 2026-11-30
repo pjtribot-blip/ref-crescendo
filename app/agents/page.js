@@ -52,6 +52,7 @@ const GITHUB = [
   ['icma_palmares.csv · .json', `${RAW}/icma_palmares.csv`, 'tous les prix ICMA depuis 2011 : catégorie, lauréat, album, label, compositeurs, interprètes, texte du jury, lien vers la critique Crescendo (CC BY 4.0)', 'every ICMA award since 2011: category, winner, album, label, composers, performers, jury text, link to the Crescendo review (CC BY 4.0)'],
   ['crescendo_millesimes.csv · .json', `${RAW}/crescendo_millesimes.csv`, 'les Millésimes Crescendo, avec lien vers la critique (CC BY-NC-SA 4.0)', 'Crescendo Millésimes, with link to the review (CC BY-NC-SA 4.0)'],
   ['crescendo_jokers.csv · .json', `${RAW}/crescendo_jokers.csv`, 'les Jokers Crescendo, avec lien vers la critique (CC BY-NC-SA 4.0)', 'Crescendo Jokers, with link to the review (CC BY-NC-SA 4.0)'],
+  ['Zenodo · DOI 10.5281/zenodo.24688693', 'https://doi.org/10.5281/zenodo.24688693', 'l’archive pérenne de ces données sur Zenodo (CERN), avec un identifiant permanent pour les citer ; chaque version est conservée', 'the long-term archive of these data on Zenodo (CERN), with a permanent identifier for citation; every version is preserved'],
   ['ref-crescendo', 'https://github.com/pjtribot-blip/ref-crescendo', 'le code source de Phono.Crescendo', 'the source code of Phono.Crescendo'],
 ]
 
@@ -110,6 +111,8 @@ export default function AgentsPage() {
     license: 'https://creativecommons.org/licenses/by-nc-sa/4.0/',
     publisher: { '@type': 'Organization', name: 'Crescendo Magazine', url: 'https://www.crescendo-magazine.be', sameAs: ['https://www.wikidata.org/wiki/Q141976690'] },
     editor: { '@type': 'Person', '@id': 'https://pierrejeantribot.com/#person', name: 'Pierre-Jean Tribot', sameAs: REDACTEUR.filter(([k]) => k !== 'Site').map(([, , href]) => href) },
+    identifier: 'https://doi.org/10.5281/zenodo.24688693',
+    sameAs: 'https://doi.org/10.5281/zenodo.24688693',
     distribution: [
       { '@type': 'DataDownload', encodingFormat: 'text/plain', contentUrl: `${SITE_URL}/llms-full.txt` },
       { '@type': 'DataDownload', encodingFormat: 'application/json', contentUrl: `${SITE_URL}/api/export/distinctions` },
