@@ -56,6 +56,10 @@ export function lireRoles(txt) {
       const reste = mots.slice(k).join(' ')
       if (!k || !/^\p{Ll}/u.test(m) || mots.length - k > 6 || MOTS_GROUPE.some(([, re]) => re.test(m))) return null
       if (DIRECTION.includes(mots.slice(0, k).join(' ').toLowerCase()) || estNomPersonne(reste)) return null
+      // « violon solo: Gunar LETZBOR » : un nom se cache dans la précision
+      if (/:/.test(reste) || /\p{Lu}{3,}/u.test(reste)) return null
+      const finReste = reste.split(/\s+/).slice(-2).join(' ')
+      if (estNomPersonne(finReste) && !/\b(de|du|des|d['’]|la|le)\s+\S+\s+\S+$/i.test(reste)) return null
       mot = mots.slice(0, k).join(' ')
     }
     const k = mot.toLowerCase()
@@ -86,13 +90,21 @@ const GENITIF = /(\s(de|des|du|der|of|of the|d['’]|de la|de l['’]|l['’])\s
 
 /** Type d'un groupe d'après le mot qui le décrit, ou null. 'mixte' si deux groupes accolés. */
 const GENERIQUE = /^(orchestre|orchestra|chœur|choeur|chœurs|choeurs|choir|chorus|ensemble|solistes?|divers\b.*|various\b.*|plusieurs\b.*|autres?\b.*)$/i
-const PHRASE = /\s(est|sont|dépend\w*|leur|leurs|beaucoup|façon|dont|qui|que|où|comme|plus|très|cette|ces|ses|aussi|mais|pour|avec|sur|nous|vous|ont|était|étaient|fut|sera|dirig\w*|propos\w*|une|lecture|interprét\w*)\s/i
+const PHRASE = /\s(est|sont|dépend\p{L}*|leur|leurs|beaucoup|façon|dont|qui|que|où|comme|plus|très|cette|ces|ses|aussi|mais|pour|avec|sur|nous|vous|ont|était|étaient|fut|sera|dirig\p{L}*|propos\p{L}*|une|lecture|interprét\p{L}*|démontr\p{L}*|racont\p{L}*|non|précisé\p{L}*|histoire)\s/iu
 
 /** Type d'un groupe d'après le mot qui le décrit, ou null. 'mixte' si deux formations accolées. */
 export function typeGroupe(nom) {
   const t = norm(nom)
   if (TITRE.test(t) || !/^[\p{Lu}]/u.test(t)) return null
-  if (GENERIQUE.test(t) || PHRASE.test(` ${t} `) || t.split(/\s+/).length > 9) return null
+  if (GENERIQUE.test(t) || PHRASE.test(` ${t} `) || t.split(/\s+/).length > 9 || t.includes(':')) return null
+  // Titres de coffrets ou d'œuvres, chef collé au nom, sous-ensembles d'une formation : rien de sûr
+  if (/\b(recordings?|legend|guide|edition|legacy|collection|box|anthology|anthologie|years|décennies)\b|\S&\S|\bdir\./i.test(t)) return null
+  if (/^(membres|members|solistes|soloists|vents|cordes|bois|cuivres|les solistes|musiciens de|instrumentistes)\b/i.test(t)) return null
+  // « Le menuet… », « L'histoire… » : article suivi d'un nom commun, c'est une phrase
+  if (/^(le|la|les|l['’]|un|une)\s*\p{Ll}/iu.test(t) && /^(le|la|les|l['’]|un|une)\s*\p{Ll}/u.test(t.replace(/^\p{Lu}/u, c => c.toLowerCase()))) {
+    const apresArticle = t.replace(/^(le|la|les|un|une)\s+|^l['’]\s*/i, '')
+    if (/^\p{Ll}/u.test(apresArticle)) return null
+  }
   // Titres, parenthèses ouvertes, chefs mêlés au nom : rien de sûr
   if (/[()\n]|\s[-–\/]\s|\s(sous la direction|direction|dir\.)\b|\s(mit|with)\s/i.test(t)) return null
   const trouves = []
@@ -101,8 +113,11 @@ export function typeGroupe(nom) {
   }
   if (!trouves.length) return null
   // « X et Y » où Y est lui-même une formation : deux formations
-  const apres = t.match(/\s(?:et|und|and|&)\s+(\p{Lu}.*)$/u)
-  if (apres && MOTS_GROUPE.some(([, re]) => re.test(apres[1]))) return 'mixte'
+  const apres = t.match(/\s(?:et|und|and|&|y)\s+(\p{Lu}.*)$/u)
+  if (apres && (MOTS_GROUPE.some(([, re]) => re.test(apres[1])) || apres[1].split(/\s+/).length >= 2 || /^(ballet|solistes|soloists)\b/i.test(apres[1]))) return 'mixte'
+  // Deux noms d'ensembles de chambre différents (« Zemlinsky Quartet Belfiato Quintet ») : deux formations
+  const chambre = [...t.matchAll(/\b(quatuor|quartet|quartett|quartetto|trio|quintette|quintet|quintett|sextuor|sextet|octuor|octet|duo)\b/gi)].map(m => m[1].toLowerCase())
+  if (new Set(chambre).size > 1) return 'mixte'
   trouves.sort((x, y) => x.i - y.i)
   // « Chor und Symphonieorchester… », « Chœur et Maîtrise… » : deux formations accolées
   for (let k = 1; k < trouves.length; k++) {
@@ -117,7 +132,7 @@ export function typeGroupe(nom) {
 // ── Noms de personnes ─────────────────────────────────────────────────────────
 const PARTICULE = /^(de|du|des|van|von|der|den|la|le|di|da|del|della|dos|das|y|af|zu|ten|ter|el|al|d['’]\p{L}+|l['’]\p{L}+)$/u
 const MAJ = /^[\p{Lu}][\p{L}\p{M}'’.\-]*$/u
-const MOTS_VIDES = /^(the|and|of|for|with|to|in|on|a|an|les|un|une|et|à|au|aux|sur|par|homage|hommage|œuvres|oeuvres|works|complete|volume|vol\.?|live|enregistrement|notice|livret|cd|dvd)$/i
+const MOTS_VIDES = /^(symphony|symphonie|sinfonia|sonata|sonate|concerto|chamber|suite|quartet|trio|the|and|of|for|with|to|in|on|a|an|les|un|une|et|à|au|aux|sur|par|homage|hommage|œuvres|oeuvres|works|complete|volume|vol\.?|live|enregistrement|notice|livret|cd|dvd)$/i
 
 /** Nom de personne plausible : 2 à 6 mots, majuscule initiale (hors particules). */
 export function estNomPersonne(s) {
@@ -260,7 +275,7 @@ function lireSegment(seg) {
       pg = pp[1]
       const dd = pp[2].match(/^(?:direction|dir\.)\s*(?:de|:)?\s*(.+)$/i)
       if (dd && estNomPersonne(dd[1])) chefEntreParentheses = dd[1]
-      else precisionGroupe = pp[2].trim()
+      else if (!/\d/.test(pp[2])) precisionGroupe = pp[2].trim() // « (2) » : renvoi de note, ignoré
     }
     const tg = typeGroupe(pg)
     if (tg) {
