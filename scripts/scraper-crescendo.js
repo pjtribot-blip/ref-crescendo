@@ -13,6 +13,7 @@
 import { createClient } from '@supabase/supabase-js'
 import { parse } from 'node-html-parser'
 import { normalizeLabel } from './labels-whitelist.js'
+import { lireSignature } from './personnes/critiques.mjs'
 
 // TODO : chroniques groupées (plusieurs albums/labels dans un même article)
 // Cas non traité : un seul label est retenu par `normalizeLabel` et écrit en
@@ -291,6 +292,7 @@ async function processPost(post) {
     tags,
     header_raw: headerText,
     source: 'crescendo',
+    _signature: lireSignature(htmlContent), // contrôle seulement, non écrit en base
   }
 }
 
@@ -333,6 +335,20 @@ function canonicalComposer(raw, refs) {
   return hits.length === 1 ? hits[0].name : name
 }
 
+// Nouvelles critiques arrivées sans signature reconnue (rapport en fin d'import)
+const sansSignature = []
+async function signalerSansSignature() {
+  if (!sansSignature.length) return
+  const lignes = sansSignature.map(c => `- ${c.url}${c.lue ? ` (nom lu : « ${c.lue} », non reconnu)` : ''}`)
+  console.log(`\n⚠ ${sansSignature.length} nouvelle(s) critique(s) sans signature reconnue :\n${lignes.join('\n')}`)
+  // Annotation visible dans l'onglet Actions de GitHub, et résumé de l'exécution
+  for (const c of sansSignature) console.log(`::warning title=Critique sans signature::${c.url}`)
+  if (process.env.GITHUB_STEP_SUMMARY) {
+    const { appendFileSync } = await import('node:fs')
+    appendFileSync(process.env.GITHUB_STEP_SUMMARY, `### Critiques sans signature\n\n${lignes.join('\n')}\n`)
+  }
+}
+
 async function upsertAlbums(albums) {
   // Récupérer les données existantes en une seule requête
   const ids = albums.map(a => a.id)
@@ -343,8 +359,12 @@ async function upsertAlbums(albums) {
   // (la base a été nettoyée en v3.2, donc les labels existants sont tous valides ;
   // les noms de compositeurs ont été normalisés le 2026-10-11 et ne doivent pas
   // être réécrits par l'extraction brute à chaque passage horaire)
-  const toUpsert = albums.map(album => {
+  const toUpsert = albums.map(({ _signature, ...album }) => {
     const ex = existing[album.id]
+    // Nouvelle critique sans signature reconnue : signalée (la signature fait foi pour l'auteur)
+    if (!ex && _signature && !['reconnue', 'redaction'].includes(_signature.statut)) {
+      sansSignature.push({ id: album.id, url: album.critique_url, lue: _signature.lue })
+    }
     if (ex) {
       if (ex.label) album.label = ex.label
       if (ex.cover_url) album.cover_url = ex.cover_url
@@ -402,6 +422,7 @@ async function main() {
     console.log('\n--- DRY RUN ---')
     console.log(JSON.stringify(allArticles.slice(0, 2), null, 2))
   }
+  await signalerSansSignature()
 
   console.log('\n✅ Terminé')
 }
