@@ -14,6 +14,7 @@ import { createClient } from '@supabase/supabase-js'
 import { parse } from 'node-html-parser'
 import { normalizeLabel } from './labels-whitelist.js'
 import { lireSignature } from './personnes/critiques.mjs'
+import { verifierNotes } from './notes/notes-sures.mjs'
 
 // TODO : chroniques groupées (plusieurs albums/labels dans un même article)
 // Cas non traité : un seul label est retenu par `normalizeLabel` et écrit en
@@ -257,7 +258,10 @@ async function processPost(post) {
   const paragraphs = doc.querySelectorAll('p')
   const headerText = paragraphs[0]?.text?.trim() || parse(excerptHtml).text?.trim()
   const header = parseHeader(headerText)
-  const notes = parseNotes(htmlContent)
+  // Notes : écrites seulement si la lecture est sûre (mêmes contrôles qu'à l'étape 2) ; sinon signalées
+  const lu = verifierNotes(htmlContent, parseNotes(htmlContent))
+  const notes = lu?.notes && !lu.raison ? lu.notes : null
+  if (lu?.raison) console.log(`\n  ⚠ notes au contrôle (${lu.raison}) : ${url}`)
   const interpretes = parseInterpretes(htmlContent, n => !!normalizeLabel(n))
   const { coverUrl, tags } = await enrichFromArticle(url)
 
@@ -300,7 +304,7 @@ async function processPost(post) {
 async function getExistingData(ids) {
   const { data } = await supabase
     .from('albums')
-    .select('id, label, cover_url, composers')
+    .select('id, label, cover_url, composers, notes')
     .in('id', ids)
   return data ? Object.fromEntries(data.map(d => [d.id, d])) : {}
 }
@@ -369,6 +373,8 @@ async function upsertAlbums(albums) {
       if (ex.label) album.label = ex.label
       if (ex.cover_url) album.cover_url = ex.cover_url
     }
+    // Une note déjà en base n'est jamais effacée ni réécrite (règle de l'étape 2)
+    if (ex?.notes && Object.keys(ex.notes).length) album.notes = ex.notes
     if (ex?.composers?.length) album.composers = ex.composers
     else album.composers = [...new Set((album.composers || []).map(c => canonicalComposer(c, refs)))]
     return album
