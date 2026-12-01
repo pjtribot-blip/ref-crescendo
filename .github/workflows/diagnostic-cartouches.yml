@@ -24,7 +24,7 @@ jobs:
               for (const a of await r.json()) { const c=a.content.rendered; out.push({slug:a.slug,date:a.date,debut:c.slice(0,2200),fin:c.slice(-450)}) }
               await new Promise(s=>setTimeout(s,2000));
             }
-            require('fs').writeFileSync('diagnostic/cartouches.json',JSON.stringify(out,null,1));
+            require('fs').mkdirSync('diagnostic',{recursive:true});require('fs').writeFileSync('diagnostic/cartouches.json',JSON.stringify(out,null,1));
             console.log(out.length,'critiques relevées');
           })()"
       - name: Déposer le relevé sur la branche
