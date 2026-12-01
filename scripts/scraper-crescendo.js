@@ -166,12 +166,20 @@ function parseHeader(text) {
   return result
 }
 
+// Ligne de notation en fin de critique. Deux écritures coexistent :
+//   « Son : 9 – Livret : 8 – Répertoire : 10 – Interprétation : 9 » (ancienne)
+//   « Son 8 — Livret 9 — Répertoire 9 — Interprétation 9 »          (actuelle, sans deux-points)
+// « Son » doit être suivi d'une note puis d'un autre critère, pour ne pas prendre « Son 2e album… » dans le texte.
+const CRITERES = 'Son|Livret|Répertoire|Interprétation'
 function parseNotes(htmlContent) {
-  const match = htmlContent.match(/Son\s*:\s*\d[^<\n]*(Interprétation|Livret)[^<\n]*/i)
-  if (!match) return null
+  const texte = String(htmlContent || '')
+    .replace(/&#8211;|&ndash;/g, '–').replace(/&#8212;|&mdash;/g, '—').replace(/&nbsp;|&#160;| /g, ' ')
+    .replace(/<[^>]+>/g, '\n')
+  const ligne = texte.match(new RegExp(`\\bSon\\s*:?\\s*\\d{1,2}(?:[.,]\\d)?\\s*[–—\\-,;|/·]\\s*(?:${CRITERES})\\s*:?\\s*\\d[^\\n]*`, 'u'))
+  if (!ligne) return null
   const notes = {}
-  for (const [, key, val] of match[0].matchAll(/(\w[\w\s]+?)\s*:\s*(\d+(?:[–\-]\d+)?)/g)) {
-    notes[key.trim().toLowerCase()] = val.trim()
+  for (const [, cle, val] of ligne[0].matchAll(new RegExp(`(${CRITERES})\\s*:?\\s*(\\d{1,2}(?:[.,]\\d)?(?:\\s*[–\\-]\\s*\\d{1,2})?)(?!\\s*:)`, 'giu'))) {
+    notes[cle.toLowerCase()] = val.replace(/\s+/g, '').replace('–', '-').replace(',', '.')
   }
   return Object.keys(notes).length ? notes : null
 }
