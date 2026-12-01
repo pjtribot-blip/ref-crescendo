@@ -166,22 +166,73 @@ function parseHeader(text) {
   return result
 }
 
-// Ligne de notation en fin de critique. Deux écritures coexistent :
-//   « Son : 9 – Livret : 8 – Répertoire : 10 – Interprétation : 9 » (ancienne)
-//   « Son 8 — Livret 9 — Répertoire 9 — Interprétation 9 »          (actuelle, sans deux-points)
-// « Son » doit être suivi d'une note puis d'un autre critère, pour ne pas prendre « Son 2e album… » dans le texte.
-const CRITERES = 'Son|Livret|Répertoire|Interprétation'
-function parseNotes(htmlContent) {
-  const texte = String(htmlContent || '')
+// Notes et interprètes : extraction mise au point sur 50 critiques de 2020 à 2026
+// (notes lues sur 45, les 5 autres n'en portent pas ; interprètes lus sur 47).
+// Écritures de la notation rencontrées : « Son : 9 – Livret : 8 – … », « Son 8 — Livret 9 — … »,
+// « Son : 9   Notice : 10   Répertoire : 10 … » (sans séparateur), « Son 8 - Livret 9 – Répertoire 10- … ».
+const CRIT = { son: 'Son', livret: '[Ll]ivret|[Nn]otice|[Tt]extes?', 'répertoire': '[Rr]épertoire', 'interprétation': '[Ii]nterprétation' }
+const TOUS = Object.values(CRIT).join('|')
+const NUM = '\\d{1,2}(?:[.,]\\d)?(?:\\s*[–\\-]\\s*\\d{1,2})?'
+function parseNotes(html) {
+  const texte = String(html || '')
     .replace(/&#8211;|&ndash;/g, '–').replace(/&#8212;|&mdash;/g, '—').replace(/&nbsp;|&#160;| /g, ' ')
     .replace(/<[^>]+>/g, '\n')
-  const ligne = texte.match(new RegExp(`\\bSon\\s*:?\\s*\\d{1,2}(?:[.,]\\d)?\\s*[–—\\-,;|/·]\\s*(?:${CRITERES})\\s*:?\\s*\\d[^\\n]*`, 'u'))
+  const ligne = texte.match(new RegExp(`\\bSon\\s*:?\\s*${NUM}\\s*[–—\\-,;|/·]?\\s*(?:${TOUS})\\s*:?\\s*\\d[^\\n]*`, 'u'))
   if (!ligne) return null
   const notes = {}
-  for (const [, cle, val] of ligne[0].matchAll(new RegExp(`(${CRITERES})\\s*:?\\s*(\\d{1,2}(?:[.,]\\d)?(?:\\s*[–\\-]\\s*\\d{1,2})?)(?!\\s*:)`, 'giu'))) {
-    notes[cle.toLowerCase()] = val.replace(/\s+/g, '').replace('–', '-').replace(',', '.')
+  for (const [cle, motif] of Object.entries(CRIT)) {
+    const m = ligne[0].match(new RegExp(`(?:${motif})\\s*:?\\s*(${NUM})(?=\\s*(?:[–—\\-,;|/·]|${TOUS}|$|\\p{L}))`, 'iu'))
+    if (m) notes[cle] = m[1].replace(/\s+/g, '').replace('–', '-').replace(',', '.')
   }
   return Object.keys(notes).length ? notes : null
+}
+
+const ROLES = /\b(direction|dir\.|chef|soprano|mezzo|alto|contralto|contre-ténor|ténor|baryton|basse|piano|pianoforte|violon|violoncelle|contrebasse|flûte|hautbois|clarinette|basson|cor|trompette|trombone|harpe|orgue|clavecin|guitare|luth|théorbe|viole|percussions?|accordéon|récitant|cornet|violone)\b/i
+const ENSEMBLE = /\b(Orchestr|Orquest|Orkest|Philharmon|Symphon|Sinfon|Ensemble|Quatuor|Quartet|Trio|Ch[oœ]ur|Choir|Chor|Coro|Consort|Kammer|Akademie|Cap+ella|Baroque|Solistes|Soloists|Singers|Voices|Players|Collegium|Musici|Band)/
+const REJET = /^(Livret|Livre|Notice|Textes?|Œuvres|CD|SACD|DVD|Blu-?ray|Enregistr|Premi[eè]re|Version|Transcription|Arrangement|Int[ée]grale|Extraits?|Volume|Vol\.|Live)\b|\bpour\b|éditeur|[ÉE]ditions?\b/i
+const DIRECTION = /^(?:sous la direction de|direction(?: musicale)?|dir\.|chef d['’]orchestre|chef)\s*:?\s+(?=\p{Lu})/iu
+// « Jeff COHEN » → « Jeff Cohen » ; les sigles d'ensembles (OBC, NDR, SWR…) restent tels quels
+const SIGLES = /^(RIAS|RTBF|RTVE|ORTF|BBCSO|ASMF|ONDIF)$/
+const nomPropre = s => s.replace(/\b(\p{Lu})(\p{Lu}{3,})\b/gu, (m, a, b) => SIGLES.test(m) ? m : a + b.toLowerCase())
+const DATES = /\([^()\d]{0,4}(?:\d{4}[^()]{0,14}|\d{2}\s*[-–]\s*)\)/g
+
+// Interprètes tirés du cartouche (premier paragraphe non vide de la critique, avant <!--more-->).
+// Le cartouche suit : titre et compositeurs (dates) : œuvres en italique. Interprètes, rôles. Année – durée – livret – label.
+// On prend ce qui se trouve entre les dernières dates de compositeur et la première mention d'année, de durée ou de livret.
+function parseInterpretes(html, estLabel = () => false) {
+  const avant = String(html || '').split('<!--more-->')[0]
+  const p = [...avant.matchAll(/<p[^>]*>([\s\S]*?)<\/p>/g)].map(m => m[1]).find(x => x.replace(/<[^>]+>|&nbsp;/g, '').trim())
+  if (!p) return []
+  const h = p.replace(/&nbsp;|&#160;| /g, ' ').replace(/&amp;/g, '&').replace(/&#8211;|&ndash;/g, '–').replace(/&#8212;|&mdash;/g, '—').replace(/&#8217;|&rsquo;/g, '’')
+  if (h.replace(/<[^>]+>/g, '').length > 1800) return []
+  const dates = [...h.matchAll(DATES)]
+  const ems = [...h.matchAll(/<\/(?:em|i)>(?:<\/[a-z]+>)*\s*[.;]/g)]
+  const emsTous = [...h.matchAll(/<\/(?:em|i)>/g)]
+  const debut = dates.length ? dates[dates.length - 1].index + dates[dates.length - 1][0].length
+    : ems.length ? ems[ems.length - 1].index : emsTous.length ? emsTous[emsTous.length - 1].index : -1
+  if (debut < 0) return []
+  const oeuvresEnClair = /^\s*(?:<\/[a-z]+>\s*)*:\s*(?!<(?:em|i)\b)(?:<(?!em|i\b)[^>]+>\s*)*[^<\s]/.test(h.slice(debut))
+  let t = h.slice(debut).replace(/<(em|i)\b[^>]*>[\s\S]*?<\/\1>/g, ' ').replace(/<[^>]+>/g, '').replace(/\([^)]*\)/g, ' ').replace(/\s+/g, ' ').trim()
+  t = t.replace(/^[:.;,\s]+/, '')
+  const fins = [
+    t.search(/(?:^|[.;,]\s+)(?:[a-zéû]+\s+)?(?:19|20)\d{2}(?:\s*(?:[-–/]|et)\s*(?:19|20)?\d{2,4})?\s*(?:[.–—-]|$)/),
+    t.search(/\b(?:TT\s*)?\d{1,3}\s?[’'′]\s?\d{2}/), t.search(/\b(?:Livret|Notice|Textes? de présentation)\b/), t.search(/\b\d{1,2}\s*(?:CD|SACD|DVD)\b/),
+  ].filter(i => i >= 0)
+  if (fins.length) t = t.slice(0, Math.min(...fins) + 1)
+  const out = []
+  t.split(/\s*[.;]\s+|\s*;\s*|\.\s*$/).forEach((clause, rang) => {
+    if (!clause.trim()) return
+    if (oeuvresEnClair && rang === 0 && !ROLES.test(clause) && !ENSEMBLE.test(clause)) return
+    for (let nom of clause.split(/\s*[,:]\s*|\s+et\s+(?=\p{Lu}\p{L}+\s+\p{Lu})/u)) {
+      nom = nom.trim().replace(DIRECTION, '').replace(/^[–—-]\s*/, '').trim()
+      if (!nom || !/^\p{Lu}/u.test(nom) || /\d/.test(nom) || nom.length > 60 || nom.length < 4 || REJET.test(nom)) continue
+      if (!ENSEMBLE.test(nom) && nom.split(' ').length < 2 && !(nom === clause.trim() && nom.length >= 6)) continue
+      out.push(nomPropre(nom))
+    }
+  })
+  // Le dernier nom relevé est parfois le label (« … Pablo Heras-Casado. Harmonia Mundi, 2019 ») : on l'écarte
+  if (out.length > 1 && estLabel(out[out.length - 1])) out.pop()
+  return [...new Set(out)].slice(0, 40)
 }
 
 async function enrichFromArticle(url) {
@@ -206,6 +257,7 @@ async function processPost(post) {
   const headerText = paragraphs[0]?.text?.trim() || parse(excerptHtml).text?.trim()
   const header = parseHeader(headerText)
   const notes = parseNotes(htmlContent)
+  const interpretes = parseInterpretes(htmlContent, n => !!normalizeLabel(n))
   const { coverUrl, tags } = await enrichFromArticle(url)
 
   // Passe 1 (priorité 1) : si parseHeader n'a rien trouvé, on tente une
@@ -235,6 +287,7 @@ async function processPost(post) {
     cover_url: coverUrl,
     critique_url: url,
     notes,
+    interpretes,
     tags,
     header_raw: headerText,
     source: 'crescendo',
@@ -301,7 +354,12 @@ async function upsertAlbums(albums) {
     return album
   })
 
-  const { error } = await supabase.from('albums').upsert(toUpsert, { onConflict: 'id' })
+  let { error } = await supabase.from('albums').upsert(toUpsert, { onConflict: 'id' })
+  // Tant que la colonne albums.interpretes n'existe pas (migration 20261201000000), on écrit sans elle
+  if (error && /interpretes/.test(error.message)) {
+    console.log('  ⚠ colonne interpretes absente : écriture sans les interprètes')
+    ;({ error } = await supabase.from('albums').upsert(toUpsert.map(({ interpretes, ...reste }) => reste), { onConflict: 'id' }))
+  }
   if (error) console.error('  ✗ Supabase:', error.message)
   else console.log(`  ✓ ${toUpsert.length} albums insérés/mis à jour`)
 }
