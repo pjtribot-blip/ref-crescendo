@@ -53,11 +53,14 @@ async function interpretesParAlbum() {
 
 export async function GET() {
   // Lecture par pages de 1 000 (limite de Supabase par requête)
+  // albums.interpretes (relevé du cartouche) est préféré ; la colonne peut ne pas encore exister
+  const essai = await supabase.from('albums').select('interpretes').limit(1)
+  const colonnes = essai.error ? COLONNES : `${COLONNES}, interpretes`
   const data = []
   for (let from = 0; ; from += 1000) {
     const { data: page, error } = await supabase
       .from('albums')
-      .select(COLONNES)
+      .select(colonnes)
       .or('millesime_annee.not.is.null,is_joker.eq.true')
       .order('published_at', { ascending: false, nullsFirst: false })
       .order('id')
@@ -72,7 +75,7 @@ export async function GET() {
     titre: (a.title || a.article_title || '').trim(),
     titre_critique: a.article_title || null,
     compositeurs: a.composers || [],
-    interpretes: interpretes.get(a.id) || [],
+    interpretes: a.interpretes?.length ? a.interpretes : (interpretes.get(a.id) || []),
     label: visibleLabel(a.label) || null,
     date_critique: a.published_at ? String(a.published_at).slice(0, 10) : null,
     critique_url: a.critique_url,
