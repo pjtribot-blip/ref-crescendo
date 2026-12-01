@@ -1,0 +1,35 @@
+name: Diagnostic cartouches (lecture seule)
+on:
+  push:
+    branches: ['diagnostic/**']
+    paths: ['.github/workflows/diagnostic-cartouches.yml']
+permissions:
+  contents: write
+jobs:
+  dump:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Relever le début et la fin de critiques (API publique du site)
+        run: |
+          node -e "
+          const API='https://www.crescendo-magazine.be/wp-json/wp/v2/posts?categories=10&_fields=slug,date,content&per_page=10&page=';
+          (async()=>{const out=[];
+            for (const p of [1,2,30,120,300]) {
+              const r=await fetch(API+p,{headers:{'User-Agent':'ref-crescendo-bot/1.0'}});
+              if(!r.ok){out.push({page:p,erreur:r.status});continue}
+              for (const a of await r.json()) { const c=a.content.rendered; out.push({slug:a.slug,date:a.date,debut:c.slice(0,2200),fin:c.slice(-450)}) }
+              await new Promise(s=>setTimeout(s,2000));
+            }
+            require('fs').writeFileSync('diagnostic/cartouches.json',JSON.stringify(out,null,1));
+            console.log(out.length,'critiques relevées');
+          })()"
+      - name: Déposer le relevé sur la branche
+        run: |
+          git config user.name "diagnostic bot"
+          git config user.email "actions@users.noreply.github.com"
+          git add diagnostic/cartouches.json
+          git commit -m "Relevé de cartouches pour mise au point de l'extraction des interprètes" && git push
