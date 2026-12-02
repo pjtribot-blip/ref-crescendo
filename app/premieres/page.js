@@ -1,4 +1,5 @@
 import { supabase } from '@/lib/supabase'
+import { jsonLdScript, listeCritiquesJsonLd } from '@/lib/json-ld'
 import { visibleLabel } from '@/lib/excluded-labels'
 
 export const metadata = {
@@ -25,6 +26,7 @@ export default async function PremieresPage() {
 
   return (
     <main className="max-w-5xl mx-auto px-4 py-10">
+      <script type="application/ld+json" dangerouslySetInnerHTML={jsonLdScript(listeCritiquesJsonLd({ name: "Premières gravures mondiales — Référence Crescendo", path: "/premieres", description: "Les enregistrements en première gravure mondiale critiqués par Crescendo Magazine.", albums: albums }))} />
       <h1 className="text-3xl font-light mb-2 text-stone-800">Premières gravures mondiales</h1>
       <p className="text-stone-500 mb-10">{count} enregistrement{count > 1 ? 's' : ''} · Les enregistrements qui révèlent au disque des œuvres jamais gravées — trouvailles patrimoniales, redécouvertes et créations contemporaines</p>
       {sortedYears.map(year => (

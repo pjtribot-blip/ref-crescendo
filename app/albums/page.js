@@ -1,4 +1,5 @@
 import Link from 'next/link'
+import { jsonLdScript, collectionJsonLd } from '@/lib/json-ld'
 import { supabase } from '@/lib/supabase'
 import { PrestoButton } from '@/lib/presto'
 import { JokerLogo } from '@/lib/joker-logo'
@@ -136,6 +137,7 @@ export default async function AlbumsPage({ searchParams }) {
 
   return (
     <main className="max-w-5xl mx-auto px-4 py-10">
+      <script type="application/ld+json" dangerouslySetInnerHTML={jsonLdScript(collectionJsonLd({ name: "Albums — Référence Crescendo", path: "/albums", description: "5190 critiques discographiques de musique classique chroniquées par Crescendo Magazine." }))} />
       <h1 className="text-3xl font-light mb-2 text-stone-800">Albums</h1>
       <p className="text-stone-500 mb-6">{count || 0} critique{count !== 1 ? 's' : ''} · Référence Crescendo Magazine</p>
 
