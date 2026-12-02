@@ -13,6 +13,7 @@
 import { createClient } from '@supabase/supabase-js'
 import { parse } from 'node-html-parser'
 import { normalizeLabel } from './labels-whitelist.js'
+import { parseCartoucheAncien, texteCartouche, compositeursParDates, labelEnFin } from './cartouche-ancien.js'
 import { lireSignature } from './personnes/critiques.mjs'
 
 // TODO : chroniques groupées (plusieurs albums/labels dans un même article)
@@ -258,7 +259,7 @@ async function processPost(post) {
   const headerText = paragraphs[0]?.text?.trim() || parse(excerptHtml).text?.trim()
   const header = parseHeader(headerText)
   const notes = parseNotes(htmlContent)
-  const interpretes = parseInterpretes(htmlContent, n => !!normalizeLabel(n))
+  let interpretes = parseInterpretes(htmlContent, n => !!normalizeLabel(n))
   const { coverUrl, tags } = await enrichFromArticle(url)
 
   // Passe 1 (priorité 1) : si parseHeader n'a rien trouvé, on tente une
@@ -274,6 +275,19 @@ async function processPost(post) {
       }
     }
   }
+
+  // Critiques de 2012 à 2018 : cartouche en lignes (<br>) dans le premier paragraphe, que les lectures
+  // ci-dessus ne reconnaissent pas. On ne comble que ce qui manque.
+  const ancien = parseCartoucheAncien(htmlContent, normalizeLabel)
+  if (ancien) {
+    if (!header.composers.length) header.composers = ancien.composers
+    if (!interpretes.length) interpretes = ancien.interpretes
+    if (!resolvedLabel) resolvedLabel = ancien.label
+  }
+  // Toutes époques : compositeurs repérés par leurs dates, label lu en fin de cartouche
+  const cartouche = texteCartouche(htmlContent)
+  if (!header.composers.length) header.composers = compositeursParDates(cartouche)
+  if (!resolvedLabel) resolvedLabel = labelEnFin(cartouche, normalizeLabel)
 
   return {
     id: post.slug,

@@ -5,6 +5,31 @@
 // =============================================================
 
 const LABELS_WHITELIST = new Set([
+  // Ajouts du 2 décembre 2026 : labels relevés en fin de cartouche sur les critiques distinguées restées sans label
+  'Animal Music',
+  'Bayard Musique',
+  'Bayerische Staatsoper Recordings',
+  'Ciar Classics',
+  'Danacord',
+  'EDA Records',
+  'EnPhases',
+  'Es-Dur',
+  'Habanero',
+  'HugoVox',
+  'J.S. Bach-Stiftung',
+  "L'Auditori",
+  "L'Encelade",
+  'La Musica',
+  'Lauda',
+  'Membran',
+  'Metronome',
+  'Orange Mountain Music',
+  'Paladino Music',
+  'Philharmonia Records',
+  'Radio France',
+  'SKANi',
+  'Transart',
+  'eaSonus',
   '2L',
   'ABC Classics',
   'ABP Musique Classique',
@@ -356,6 +381,14 @@ const LABELS_WHITELIST = new Set([
 ]);
 
 const LABELS_ALIASES = {
+  'Cyprès': 'Cypres',
+  'En Phases': 'EnPhases',
+  'Es Dur': 'Es-Dur',
+  'Outhere Music': 'Outhere',
+  'The Hallé': 'Hallé',
+  'Reference Recording': 'Reference Recordings',
+  'Eloquence Australia': 'Eloquence',
+  'Skani': 'SKANi',
   'Ars Antiqua […]': 'Ars Antiqua',
   'BR KLassik': 'BR Klassik',
   'BIS': 'BIS Records',
