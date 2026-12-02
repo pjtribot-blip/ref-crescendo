@@ -1,4 +1,5 @@
 import { supabase } from '@/lib/supabase'
+import { jsonLdScript, listeCritiquesJsonLd } from '@/lib/json-ld'
 import { PrestoButton } from '@/lib/presto'
 
 export const revalidate = 3600
@@ -35,6 +36,7 @@ export default async function MatrimoinePage() {
 
   return (
     <main className="max-w-5xl mx-auto px-4 py-12">
+      <script type="application/ld+json" dangerouslySetInnerHTML={jsonLdScript(listeCritiquesJsonLd({ name: "Matrimoine musical — Crescendo Magazine", path: "/millesimes/matrimoine", description: "Tous les Millésimes Matrimoine de Crescendo Magazine : les enregistrements qui mettent en lumière l’art des compositrices.", albums: albums }))} />
       <div className="mb-4">
         <a href="/millesimes" className="text-sm text-stone-500 hover:text-amber-700">← Toutes les éditions</a>
       </div>

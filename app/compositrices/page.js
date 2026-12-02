@@ -1,4 +1,5 @@
 import Link from 'next/link'
+import { jsonLdScript, collectionJsonLd } from '@/lib/json-ld'
 import { supabase } from '@/lib/supabase'
 
 export const metadata = {
@@ -68,6 +69,7 @@ export default async function CompositricesPage() {
 
   return (
     <main className="max-w-5xl mx-auto px-4 py-12">
+      <script type="application/ld+json" dangerouslySetInnerHTML={jsonLdScript(collectionJsonLd({ name: "Compositrices — Le Matrimoine Crescendo", path: "/compositrices", description: "Les compositrices chroniquées par Crescendo Magazine — le Matrimoine musical, de Hildegard von Bingen aux créatrices contemporaines." }))} />
       <header className="mb-12">
         <div className="inline-flex items-center gap-2 px-4 py-1 bg-rose-50 border border-rose-200 rounded-full text-rose-800 text-xs uppercase tracking-wider font-medium mb-4">
           ♀ Matrimoine · {total} compositrices · {totalMillesimes} Millésime{totalMillesimes > 1 ? 's' : ''} · {totalMatrimoine} Matrimoine

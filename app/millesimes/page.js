@@ -1,4 +1,5 @@
 import { createClient } from '@supabase/supabase-js'
+import { jsonLdScript, collectionJsonLd } from '@/lib/json-ld'
 
 export const metadata = {
   title: 'Les Millésimes',
@@ -38,6 +39,7 @@ export default async function Page() {
   const editions = await getEditions()
   return (
     <main className="max-w-5xl mx-auto px-4 py-12">
+      <script type="application/ld+json" dangerouslySetInnerHTML={jsonLdScript(collectionJsonLd({ name: "Les Millésimes de Crescendo Magazine", path: "/millesimes", description: "Les Millésimes de Crescendo Magazine : la sélection annuelle des meilleurs enregistrements, de 2021 à aujourd’hui." }))} />
       <h1 className="text-5xl font-serif text-stone-900 mb-4 text-center">Les Millésimes</h1>
       <p className="text-xl text-stone-600 text-center mb-12">La sélection annuelle de la rédaction de Crescendo Magazine</p>
       <div className="space-y-6">

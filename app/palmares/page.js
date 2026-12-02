@@ -1,4 +1,5 @@
 import Link from 'next/link'
+import { jsonLdScript, collectionJsonLd } from '@/lib/json-ld'
 import { supabase } from '@/lib/supabase'
 
 export const metadata = {
@@ -27,6 +28,7 @@ export default async function PalmaresIndexPage() {
 
   return (
     <main className="max-w-5xl mx-auto px-4 py-12">
+      <script type="application/ld+json" dangerouslySetInnerHTML={jsonLdScript(collectionJsonLd({ name: "Palmarès — Crescendo Magazine", path: "/palmares", description: "Les palmarès annuels de Crescendo Magazine : Millésimes et Jokers réunis, de 2021 à aujourd’hui." }))} />
       <h1 className="text-5xl font-serif text-stone-900 mb-4 text-center">Palmarès</h1>
       <p className="text-xl text-stone-600 text-center mb-12">
         Les distinctions annuelles de Crescendo Magazine — Millésimes &amp; Jokers réunis

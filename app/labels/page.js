@@ -1,4 +1,5 @@
 import Link from 'next/link'
+import { jsonLdScript, collectionJsonLd } from '@/lib/json-ld'
 import { JokerLogo } from '@/lib/joker-logo'
 import { fetchAllAlbums } from '@/lib/stats-counts'
 
@@ -40,6 +41,7 @@ export default async function LabelsPage({ searchParams }) {
 
   return (
     <main className="max-w-5xl mx-auto px-4 py-10">
+      <script type="application/ld+json" dangerouslySetInnerHTML={jsonLdScript(collectionJsonLd({ name: "Labels — Référence Crescendo", path: "/labels", description: "Labels discographiques de musique classique recensés par Crescendo Magazine." }))} />
       <h1 className="text-3xl font-light mb-2 text-stone-800">Labels</h1>
       <p className="text-stone-500 mb-8">{labels.length} labels · Référence Crescendo Magazine</p>
 

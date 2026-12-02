@@ -1,4 +1,5 @@
 import Link from 'next/link'
+import { jsonLdScript, collectionJsonLd } from '@/lib/json-ld'
 import { supabase } from '@/lib/supabase'
 import { PrestoButton } from '@/lib/presto'
 import { LABELS_BELGES } from '@/lib/labels-belges'
@@ -371,6 +372,7 @@ export default async function BelgiquePage() {
 
   return (
     <main className="max-w-5xl mx-auto px-4 py-12">
+      <script type="application/ld+json" dangerouslySetInnerHTML={jsonLdScript(collectionJsonLd({ name: "La scène musicale belge — Crescendo Magazine", path: "/belgique", description: "Compositeurs, interprètes, ensembles, orchestres, labels : la vitrine de la scène musicale belge recensée par Crescendo Magazine." }))} />
       <header className="mb-10">
         <div className="inline-flex items-center gap-2 px-4 py-1 bg-orange-50 border border-orange-200 rounded-full text-orange-800 text-xs uppercase tracking-wider font-medium mb-4">
           🇧🇪 Belgique · {totalLabelAlbums} albums chez les labels belges · {totalLabelMillesimes} Millésime{totalLabelMillesimes > 1 ? 's' : ''}

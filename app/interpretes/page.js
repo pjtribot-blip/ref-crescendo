@@ -1,4 +1,5 @@
 import Link from 'next/link'
+import { jsonLdScript, collectionJsonLd } from '@/lib/json-ld'
 import { supabase } from '@/lib/supabase'
 
 export const metadata = {
@@ -31,6 +32,7 @@ export default async function InterpretesPage({ searchParams }) {
 
   return (
     <main className="max-w-5xl mx-auto px-4 py-10">
+      <script type="application/ld+json" dangerouslySetInnerHTML={jsonLdScript(collectionJsonLd({ name: "Interprètes — Référence Crescendo", path: "/interpretes", description: "Interprètes de musique classique chroniqués par Crescendo Magazine." }))} />
       <h1 className="text-3xl font-light mb-2 text-stone-800">Interprètes</h1>
       <p className="text-stone-500 mb-6">
         {search ? `${total} résultats pour « ${search} »` : `${totalCount} interprètes · Référence Crescendo Magazine`}
