@@ -15,6 +15,7 @@ import { parse } from 'node-html-parser'
 import { normalizeLabel } from './labels-whitelist.js'
 import { lireSignature } from './personnes/critiques.mjs'
 import { verifierNotes } from './notes/notes-sures.mjs'
+import { titreCritique } from './titres.mjs'
 
 // TODO : chroniques groupées (plusieurs albums/labels dans un même article)
 // Cas non traité : un seul label est retenu par `normalizeLabel` et écrit en
@@ -98,8 +99,7 @@ function parseHeader(text) {
   const result = { title: null, composers: [], label: null, duration: null, recording_date: null }
   if (!text) return result
 
-  const titleMatch = text.match(/\*{1,3}([^*]+)\*{1,3}/)
-  if (titleMatch) result.title = titleMatch[1].trim().replace(/[.*]$/, '')
+  // Pas de titre lu ici : les astérisques du cartouche sont des renvois (voir titres.mjs)
 
   const durMatch = text.match(/(\d{1,3}['′']\s*\d{2}['″′'']{1,2}|\d+h\d+)/)
   if (durMatch) result.duration = durMatch[1]
@@ -251,7 +251,7 @@ async function enrichFromArticle(url) {
 
 async function processPost(post) {
   const url = post.link
-  const articleTitle = post.title?.rendered?.replace(/&amp;/g, '&').replace(/<[^>]+>/g, '') || ''
+  const articleTitle = titreCritique(post)
   const htmlContent = post.content?.rendered || ''
   const excerptHtml = post.excerpt?.rendered || ''
   const doc = parse(htmlContent)
@@ -281,7 +281,7 @@ async function processPost(post) {
 
   return {
     id: post.slug,
-    title: header.title || articleTitle,
+    title: articleTitle,
     article_title: articleTitle,
     composers: header.composers,
     label: resolvedLabel,
