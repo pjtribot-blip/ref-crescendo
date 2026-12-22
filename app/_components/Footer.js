@@ -19,6 +19,17 @@ export default function Footer() {
         <p className="text-xs text-stone-500 italic">
           Fondé par Bernadette Beyne (1949-2018) et Michelle Debra (1950-2025).
         </p>
+        <p className="text-xs text-stone-500">
+          Rédacteur en chef&nbsp;:{' '}
+          <a
+            href="https://pierrejeantribot.com/"
+            target="_blank"
+            rel="noopener"
+            className="hover:text-stone-900 underline underline-offset-2"
+          >
+            Pierre-Jean Tribot
+          </a>
+        </p>
         <nav className="flex items-center justify-center gap-3 text-xs text-stone-600 pt-2">
           <Link href="/a-propos" className="hover:text-stone-900 underline underline-offset-2">
             À propos
