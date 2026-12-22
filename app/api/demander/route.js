@@ -3,12 +3,16 @@ import { SITE_URL } from '@/lib/site'
 
 // Assistant « Demandez à Phono » : un modèle (DeepSeek V4 Pro via OpenRouter, comme Ravel Studies)
 // qui répond aux questions des visiteurs en interrogeant la base avec les outils du serveur MCP.
-// Variables Vercel : CHAT_API_KEY (clé OpenRouter, obligatoire), CHAT_MODEL, CHAT_API_URL (facultatives).
+// Variables Vercel : CHAT_API_KEY (clé OpenRouter, obligatoire), CHAT_MODEL, CHAT_API_URL,
+// CHAT_PROVIDERS (facultatives).
 export const dynamic = 'force-dynamic'
 export const maxDuration = 60
 
 const API_URL = (process.env.CHAT_API_URL || 'https://openrouter.ai/api/v1').replace(/\/+$/, '')
 const MODEL = process.env.CHAT_MODEL || 'deepseek/deepseek-v4-pro'
+// Hébergeurs autorisés sur OpenRouter : sociétés et serveurs américains, sans conservation des questions (zdr).
+// Sans cette liste, OpenRouter peut envoyer les questions à des hébergeurs chinois (Baidu, Alibaba…).
+const PROVIDERS = (process.env.CHAT_PROVIDERS || 'deepinfra,azure').split(',').map((x) => x.trim()).filter(Boolean)
 const MAX_HISTORY = 8
 const MAX_TOURS = 5 // appels d'outils successifs au plus par question
 
@@ -46,6 +50,7 @@ async function modele(messages, cle, avecOutils) {
       messages: [{ role: 'system', content: SYSTEME }, ...messages],
       ...(avecOutils ? { tools: CHAT_TOOLS, tool_choice: 'auto' } : {}),
       ...(process.env.CHAT_MODEL ? {} : { reasoning: { effort: 'none', exclude: true } }),
+      ...(/openrouter\.ai/.test(API_URL) ? { provider: { only: PROVIDERS, data_collection: 'deny', zdr: true } } : {}),
     }),
   })
   if (!r.ok) throw Object.assign(new Error('amont'), { status: r.status, detail: (await r.text()).slice(0, 300) })

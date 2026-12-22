@@ -19,7 +19,8 @@ export default function DemanderPage() {
 
       <p className="text-xs text-stone-400 leading-relaxed mt-8">
         <strong className="font-medium text-stone-500">Transparence :</strong> l’assistant est propulsé par le modèle
-        DeepSeek V4 Pro (société DeepSeek, Chine), appelé via le service OpenRouter. Il ne s’appuie que sur la base
+        DeepSeek V4 Pro (société DeepSeek, Chine), appelé via le service OpenRouter et traité
+        uniquement par des hébergeurs américains (DeepInfra et Microsoft Azure), sans conservation des données. Il ne s’appuie que sur la base
         Phono.Crescendo : il n’a pas accès à Internet et ne lit pas le texte des critiques, seulement leurs titres,
         interprètes, labels, dates et distinctions. Vos questions sont transmises à ces services pour obtenir la réponse ;
         Phono.Crescendo ne les conserve pas. N’y indiquez pas d’informations personnelles.
